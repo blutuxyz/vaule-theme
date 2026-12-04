@@ -1,0 +1,29 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "vaule",
+    "type": "theme",
+    "name": "Vaule",
+    "version": "1.0.0",
+    "description": "A calm, left-aligned panel theme with a light and a dark scheme.",
+    "icon": "palette",
+    "requires": {
+        "panel": "^2.0.0-dev",
+        "sdk": ">=2.0.0-beta.6 <3.0"
+    },
+    "ui": { "entry": "dist/client.js" },
+    "theme": {
+        "extends": "classic",
+        "stylesheet": "dist/theme.css",
+        "schemes": ["light", "dark"],
+        "settings": {
+            "wordmark": { "type": "text", "label": "Wordmark", "default": "vaule", "maxLength": 24 },
+            "tagline": { "type": "text", "label": "Sign-in line", "default": "Private game servers.", "maxLength": 80 },
+            "logo": {
+                "type": "image",
+                "label": "Logo",
+                "help": "Replaces the wordmark.",
+                "token": "--brand-logo"
+            }
+        }
+    }
+}
