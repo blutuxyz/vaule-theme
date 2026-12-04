@@ -3,7 +3,7 @@
     "id": "vaule",
     "type": "theme",
     "name": "Vaule",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "A calm, left-aligned panel theme with a light and a dark scheme.",
     "icon": "palette",
     "requires": {

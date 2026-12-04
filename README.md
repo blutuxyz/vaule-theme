@@ -15,7 +15,7 @@ Getestet mit `v2.0.0-beta.4` (lokales Panel mit simuliertem Wings). Das Panel 2.
 
 ## Installieren (über das Panel)
 
-1. [`releases/vaule-1.0.0.pteroext`](releases/vaule-1.0.0.pteroext) herunterladen
+1. [`releases/vaule-1.0.1.pteroext`](releases/vaule-1.0.1.pteroext) herunterladen
 2. Im Panel: **Admin → Extensions → Install**
 3. Datei auswählen, **Enable after install** anhaken, **Install**
 4. **Admin → Themes**: bei Vaule zuerst **Preview for me** zum Anschauen, dann **Activate**

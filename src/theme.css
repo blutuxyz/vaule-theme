@@ -239,7 +239,8 @@
     background: var(--card);
 }
 
-[data-sonner-toaster] [data-sonner-toast] [data-description] {
+/* Sonner injects its own stylesheet after this one, so this has to outrank it and not merely match it. */
+[data-sonner-toaster][data-sonner-theme] [data-sonner-toast] [data-description] {
     color: var(--muted-foreground);
 }
 
