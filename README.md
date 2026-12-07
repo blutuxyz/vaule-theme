@@ -1,21 +1,23 @@
 # vaule
 
-Ein eigenes Theme für das Pterodactyl Panel 2.0. Ruhig, linksbündig, mit Seitenleiste, hell und dunkel.
+Ein komplett eigenes Theme für das Panel 2.0. Alles ist aus Blöcken gebaut: Voxel Buttons mit Unterkante, isometrische Würfel, eigene Ladeanimation, eigenes Layout. Hell und dunkel.
 
 Getestet mit `v2.0.0-beta.4` (lokales Panel mit simuliertem Wings). Das Panel 2.0 ist noch Beta, ein Update kann das Theme also brechen.
 
-## Was anders ist
+## Was drin ist
 
-- Eigener Login mit geteiltem Layout und Wortmarke statt Logo
-- Seitenleiste statt Navigation oben, am Handy ein Menü
-- Serverliste als Tabelle mit RAM, CPU, Adresse und Namensfilter
-- Serverseiten mit Tabs, Power Buttons im Kopf, Konsole neben den Werten
-- Eigene Farben für Konsole, Datei Editor, Dialoge, Tabellen und Admin Bereich
-- Schriften: Schibsted Grotesk und Red Hat Mono, beide liegen dem Theme bei (SIL Open Font License)
+- **Layout:** schmale Leiste links mit Block Kacheln, daneben ein Bereichs Panel (Server Seiten, Account, Admin), oben eine Leiste mit Seitentitel und Suche. Am Handy: Symbole oben, Bereichs Panel als Schublade von rechts, Server Seiten als Chips.
+- **Login:** eigene Szene aus isometrischen Würfeln, die beim Laden einzeln reinfallen und schweben. Passwort anzeigen Knopf.
+- **Serverliste:** Karten mit Würfel in Statusfarbe, CPU, RAM und Disk als Blockreihen, Start oder Restart direkt auf der Karte, Zähler für online, offline, gesamt.
+- **Server:** Kopfblock mit Würfel, Status Leuchte, Adresse und Power Buttons. Konsole als Bildschirm mit Titelleiste und Prompt, Werte als Blockkacheln, Graphen als Balken aus Blöcken.
+- **Alle 31 Bausteine** des Panels neu gezeichnet (Buttons, Felder, Karten, Tabellen, Dialoge, Menüs, Badges, Schalter, Checkboxen, Toasts, Ladebalken...), dadurch sehen auch Dateien, Datenbanken, Backups, Account und Admin Bereich passend aus.
+- **Animationen:** Seiten steigen beim Wechsel auf, Karten kommen gestaffelt rein, Buttons drücken sich ein, Dialoge fallen von oben rein, Leuchte pulsiert bei laufenden Servern, Blöcke beim Installieren bauen sich immer wieder auf. Wer im System "weniger Bewegung" eingestellt hat, bekommt keine.
+- **Kein Hinweis aufs Original:** eigenes Tab Icon, eigene Bilder statt der Panel Illustrationen, keine Copyright Zeile, Links zur Original Seite ausgeblendet.
+- Farben und Schriften (Schibsted Grotesk, Red Hat Mono) wie in 1.x.
 
 ## Installieren (über das Panel)
 
-1. [`releases/vaule-1.0.1.pteroext`](releases/vaule-1.0.1.pteroext) herunterladen
+1. [`releases/vaule-2.0.0.pteroext`](releases/vaule-2.0.0.pteroext) herunterladen
 2. Im Panel: **Admin → Extensions → Install**
 3. Datei auswählen, **Enable after install** anhaken, **Install**
 4. **Admin → Themes**: bei Vaule zuerst **Preview for me** zum Anschauen, dann **Activate**
@@ -78,13 +80,15 @@ Vor einem neuen Release die Version in `extension.json` hochzählen und das Pake
 
 | Pfad | Inhalt |
 | --- | --- |
-| `src/theme.css` | Farben, Schriften, Abstände für hell und dunkel |
-| `src/skins.ts` | Aussehen der Bausteine (Buttons, Karten, Tabellen, ...) |
+| `src/theme.css` | Farben, Block System, Animationen, Shell |
+| `src/skins.tsx` | Alle 31 Bausteine, plus eigener Spinner |
 | `src/theme.tsx` | Welche Ansichten ersetzt werden |
-| `src/views/` | Die neu gebauten Seiten |
+| `src/views/` | Die neu gebauten Seiten und Teile |
+| `src/images/blocks.svg` | Bild für Fehler und 404 Seiten |
 
 ## Grenzen
 
-- Der Admin Bereich ist umgefärbt und hat die neue Seitenleiste, die einzelnen Admin Seiten sind aber nicht neu gebaut
+- Die einzelnen Admin Seiten sind nicht neu gebaut, nur über die Bausteine umgestylt
+- Der Tab Titel kommt aus dem Panel Namen (`APP_NAME`), den stellst du im Panel ein
 - Die Suche auf der Serverliste filtert nur die aktuelle Seite
 - Mit einem echten Node noch nicht getestet

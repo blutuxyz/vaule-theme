@@ -3,8 +3,8 @@
     "id": "vaule",
     "type": "theme",
     "name": "Vaule",
-    "version": "1.0.1",
-    "description": "A calm, left-aligned panel theme with a light and a dark scheme.",
+    "version": "2.0.0",
+    "description": "A fully custom block-built panel: voxel buttons, isometric cubes, a rail and area panel, light and dark.",
     "icon": "palette",
     "requires": {
         "panel": "^2.0.0-dev",

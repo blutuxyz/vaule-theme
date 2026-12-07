@@ -1,23 +1,33 @@
 import { Main, useThemeSettings, type ViewProps } from '@pterodactyl/sdk/theme';
 import type { ThemeSettings } from '../theme-types';
-import Wordmark from './Wordmark';
+import Mark, { useBlockFavicon } from './Mark';
+import Scene from './Scene';
 
-/** Split sign-in: the name on a field of the accent colour, the form beside it. */
+/** The sign-in screens: the block island on one side, the form on a slab on the other. */
 export default function AuthLayout({ model, className, children }: ViewProps<'layout.auth'>) {
     const { tagline } = useThemeSettings<ThemeSettings>();
 
+    useBlockFavicon();
+
     return (
-        <div className={className}>
-            <div className='grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-[1.15fr_1fr] lg:grid-rows-1'>
-                <section className='flex flex-col justify-end gap-5 bg-primary px-6 py-8 text-primary-foreground lg:p-16 dark:bg-secondary dark:text-foreground'>
-                    <p className='text-6xl text-inherit lg:text-[clamp(5rem,9vw,8rem)]'>
-                        <Wordmark brand={model.brand} block='bg-primary-foreground dark:bg-primary' />
-                    </p>
-                    {tagline && <p className='text-lg text-inherit lg:text-2xl'>{tagline}</p>}
+        <div className={`vx-auth relative min-h-dvh overflow-hidden ${className ?? ''}`}>
+            <div className='mx-auto grid min-h-dvh w-full max-w-[78rem] grid-rows-[auto_auto_1fr] gap-x-16 px-5 py-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr_auto] lg:px-10 lg:py-9'>
+                <header className='flex items-center lg:col-span-2'>
+                    <span className='text-[1.75rem] text-foreground'>
+                        <Mark brand={model.brand} />
+                    </span>
+                </header>
+                <section className='flex flex-col items-center justify-center py-4 lg:items-start lg:py-0'>
+                    <Scene className='w-[13rem] sm:w-[16rem] lg:w-[min(30rem,100%)]' />
+                    {tagline && <p className='vx-display mt-2 hidden max-w-[16ch] text-[clamp(2.5rem,4.4vw,3.75rem)] text-foreground lg:block'>{tagline}</p>}
                 </section>
-                <Main className='flex items-start justify-center px-6 py-10 lg:items-center'>
-                    <div className='w-full max-w-auth'>{children}</div>
+                <Main className='flex items-start justify-center pb-10 lg:items-center lg:justify-end lg:pb-0'>
+                    <div className='vx-slab vx-authcard w-full max-w-auth p-7 sm:p-9'>{children}</div>
                 </Main>
+                <footer className='hidden items-center justify-between font-mono text-[0.6875rem] tracking-[0.12em] text-muted-foreground uppercase lg:col-span-2 lg:flex'>
+                    <span>{model.brand.name}</span>
+                    <span suppressHydrationWarning>© {new Date().getFullYear()}</span>
+                </footer>
             </div>
         </div>
     );

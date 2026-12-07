@@ -1,7 +1,7 @@
 import { defineTheme, lazyView } from '@pterodactyl/sdk/theme';
 import { skins } from './skins';
-import { PlainArea } from './views/PlainArea';
 import AuthLayout from './views/AuthLayout';
+import AreaLayout from './views/AreaLayout';
 
 export default defineTheme({
     ui: skins,
@@ -15,17 +15,19 @@ export default defineTheme({
 
         'layout.app': lazyView(() => import('./views/Shell')),
         'layout.server': lazyView(() => import('./views/ServerLayout')),
-        'layout.account': lazyView(() => import('./views/AccountLayout')),
-        // The shell draws the admin navigation in the sidebar.
-        'layout.admin': PlainArea,
+        // The shell draws these areas' navigation in its panel.
+        'layout.account': AreaLayout,
+        'layout.admin': AreaLayout,
         'app.search': lazyView(() => import('./views/Search')),
 
         'dashboard.serverList': lazyView(() => import('./views/ServerList')),
-        'dashboard.serverCard': lazyView(() => import('./views/ServerRow')),
+        'dashboard.serverCard': lazyView(() => import('./views/ServerCard')),
 
+        'server.conflict': lazyView(() => import('./views/Conflict')),
         'page.server.console': lazyView(() => import('./views/ConsolePage')),
         'server.power': lazyView(() => import('./views/Power')),
         'server.terminal': lazyView(() => import('./views/Terminal')),
         'server.stats': lazyView(() => import('./views/Stats')),
+        'server.graphs': lazyView(() => import('./views/Graphs')),
     },
 });
