@@ -3,21 +3,122 @@
     "id": "vaule",
     "type": "theme",
     "name": "Vaule",
-    "version": "2.0.0",
-    "description": "A fully custom block-built panel: voxel buttons, isometric cubes, a rail and area panel, light and dark.",
+    "version": "2.1.0",
+    "description": "The Vaule Cloud panel: a block-built look plus Minecraft tools for players, plugins, server.properties and worlds.",
     "icon": "palette",
     "requires": {
         "panel": "^2.0.0-dev",
         "sdk": ">=2.0.0-beta.6 <3.0"
     },
-    "ui": { "entry": "dist/client.js" },
+    "ui": {
+        "entry": "dist/client.js",
+        "screens": [
+            {
+                "id": "players",
+                "area": "server",
+                "path": "players",
+                "nav": {
+                    "label": "Players",
+                    "icon": "users",
+                    "group": "Minecraft",
+                    "order": 1
+                },
+                "permission": [
+                    "control.console"
+                ],
+                "when": {
+                    "eggFeatures": {
+                        "any": [
+                            "eula"
+                        ]
+                    }
+                }
+            },
+            {
+                "id": "plugins",
+                "area": "server",
+                "path": "plugins",
+                "nav": {
+                    "label": "Plugins & mods",
+                    "icon": "puzzle",
+                    "group": "Minecraft",
+                    "order": 2
+                },
+                "permission": [
+                    "file.read"
+                ],
+                "when": {
+                    "eggFeatures": {
+                        "any": [
+                            "eula"
+                        ]
+                    }
+                }
+            },
+            {
+                "id": "properties",
+                "area": "server",
+                "path": "properties",
+                "nav": {
+                    "label": "Properties",
+                    "icon": "sliders-horizontal",
+                    "group": "Minecraft",
+                    "order": 3
+                },
+                "permission": [
+                    "file.read"
+                ],
+                "when": {
+                    "eggFeatures": {
+                        "any": [
+                            "eula"
+                        ]
+                    }
+                }
+            },
+            {
+                "id": "worlds",
+                "area": "server",
+                "path": "worlds",
+                "nav": {
+                    "label": "Worlds",
+                    "icon": "earth",
+                    "group": "Minecraft",
+                    "order": 4
+                },
+                "permission": [
+                    "file.read"
+                ],
+                "when": {
+                    "eggFeatures": {
+                        "any": [
+                            "eula"
+                        ]
+                    }
+                }
+            }
+        ]
+    },
     "theme": {
         "extends": "classic",
         "stylesheet": "dist/theme.css",
-        "schemes": ["light", "dark"],
+        "schemes": [
+            "light",
+            "dark"
+        ],
         "settings": {
-            "wordmark": { "type": "text", "label": "Wordmark", "default": "vaule", "maxLength": 24 },
-            "tagline": { "type": "text", "label": "Sign-in line", "default": "Private game servers.", "maxLength": 80 },
+            "wordmark": {
+                "type": "text",
+                "label": "Wordmark",
+                "default": "vaule",
+                "maxLength": 24
+            },
+            "tagline": {
+                "type": "text",
+                "label": "Sign-in line",
+                "default": "Private game servers.",
+                "maxLength": 80
+            },
             "logo": {
                 "type": "image",
                 "label": "Logo",

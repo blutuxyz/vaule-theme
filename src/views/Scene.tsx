@@ -40,16 +40,16 @@ function build(): Voxel[] {
 }
 
 const floating: Voxel[] = [
-    { x: 4, y: 1, z: 4, color: P, className: 'vx-float', style: { '--d': '0s' } as CSSProperties },
-    { x: 1, y: 5, z: 4, color: 'var(--success)', className: 'vx-float', style: { '--d': '-1.4s' } as CSSProperties },
-    { x: 5, y: 3, z: 6, color: 'var(--warning)', className: 'vx-float', style: { '--d': '-2.6s' } as CSSProperties },
+    { x: 4, y: 1, z: 4, color: P, style: { '--i': 70 } as CSSProperties },
+    { x: 1, y: 5, z: 4, color: 'var(--success)', style: { '--i': 74 } as CSSProperties },
+    { x: 5, y: 3, z: 6, color: 'var(--warning)', style: { '--i': 78 } as CSSProperties },
 ];
 
 const ground = sortVoxels(build());
 
 /**
- * A small island of blocks with a few floating above it. The blocks fall into place one after another,
- * then the floating ones drift.
+ * A small island of blocks with a few hovering above it. The blocks fall into place one after another
+ * when the page opens; that is the only motion on the sign-in screen.
  */
 export default function Scene({ className }: { className?: string }) {
     return (
@@ -62,7 +62,7 @@ export default function Scene({ className }: { className?: string }) {
             </defs>
             <ellipse cx='0' cy='124' rx='118' ry='22' fill='url(#vx-shadow)' />
             {ground.map((voxel, index) => (
-                <CubeShape key={`${voxel.x}-${voxel.y}-${voxel.z}`} voxel={{ ...voxel, className: 'vx-drop', style: { '--i': index } as CSSProperties }} />
+                <CubeShape key={`${voxel.x}-${voxel.y}-${voxel.z}`} voxel={{ ...voxel, style: { '--i': index } as CSSProperties }} />
             ))}
             {floating.map((voxel) => (
                 <CubeShape key={`f-${voxel.x}-${voxel.y}`} voxel={voxel} />

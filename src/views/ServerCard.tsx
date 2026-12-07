@@ -1,109 +1,112 @@
-import { ArrowUpRight, Copy, Play, RotateCw } from 'lucide-react';
+import { Play, RotateCw } from 'lucide-react';
 import { bytesToString, CopyOnClick, PanelLink } from '@pterodactyl/sdk';
-import { cn, Slot, type ServerCardModel, type ServerUnavailableReason, type ViewProps } from '@pterodactyl/sdk/theme';
-import Beacon from './Beacon';
+import { cn, Slot, type ServerCardModel, type ServerStatMetric, type ServerUnavailableReason, type ViewProps } from '@pterodactyl/sdk/theme';
 import { Cube } from './Cube';
 import Meter from './Meter';
 import { stateText, stateTone, toneVar, type Tone } from './state';
+import Status from './Status';
 
 const reasons = {
     suspended: 'Suspended',
     'connection-error': 'Node unreachable',
     maintenance: 'Node in maintenance',
-    transferring: 'Moving nodes',
+    transferring: 'Moving to another node',
     installing: 'Installing',
-    'restoring-backup': 'Restoring backup',
+    'restoring-backup': 'Restoring a backup',
     unavailable: 'Unavailable',
 } satisfies Record<ServerUnavailableReason, string>;
 
 function look({ state }: ServerCardModel): { tone: Tone; text: string } {
     if (state.kind === 'loading') {
-        return { tone: 'muted', text: 'Checking' };
+        return { tone: 'muted', text: 'Checking…' };
     }
 
     if (state.kind === 'unavailable') {
         return { tone: state.reason === 'suspended' ? 'danger' : 'warning', text: reasons[state.reason] };
     }
 
+    if (state.disk.alarm === 'danger') {
+        return { tone: 'danger', text: `${stateText(state.power)}, disk almost full` };
+    }
+
     return { tone: stateTone(state.power), text: stateText(state.power) };
 }
 
-function Reading({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
+/** Memory in GiB with one decimal, short enough for the row; below 1 GiB in MiB. */
+function gib(value: number): string {
+    return value >= 1024 ** 3 ? `${(value / 1024 ** 3).toFixed(1)} GiB` : `${Math.round(value / 1024 ** 2)} MiB`;
+}
+
+function Usage({ label, value, metric, idle }: { label: string; value: string; metric: ServerStatMetric | null; idle: boolean }) {
     return (
         <div className='flex min-w-0 flex-col gap-1.5'>
-            <div className='flex items-baseline justify-between gap-2'>
-                <span className='font-mono text-[0.625rem] tracking-[0.14em] text-muted-foreground uppercase vx-keep-case'>{label}</span>
-                <span className='truncate font-mono text-xs tabular-nums'>{value}</span>
-            </div>
-            {children}
+            <p className='flex items-baseline justify-between gap-2 text-sm'>
+                <span className='text-muted-foreground'>{label}</span>
+                <span className={cn('truncate', idle && 'text-muted-foreground')}>{value}</span>
+            </p>
+            <Meter metric={metric} label={label} idle={idle} />
         </div>
     );
 }
 
-/** A server as a block: its cube lit by its state, its usage as rows of blocks, and quick actions. */
+/** One server as a row of the list: its cube in the state's colour, usage, address and the quick action. */
 export default function ServerCard({ model, server, className }: ViewProps<'dashboard.serverCard'>) {
     const ready = model.state.kind === 'ready' ? model.state : null;
     const idle = !ready || ready.power === 'offline';
     const { tone, text } = look(model);
     const destination = { to: '/server/$id', params: { id: model.identifier } } as const;
-    const memoryLimit = ready?.memory.limit ? bytesToString(ready.memory.limit) : '∞';
-    const diskLimit = ready?.disk.limit ? bytesToString(ready.disk.limit) : '∞';
+    const memoryLimit = ready?.memory.limit ? bytesToString(ready.memory.limit) : 'no limit';
 
     return (
-        <article className={cn('vx-slab vx-card group flex flex-col p-5', className)} data-tone={tone}>
-            <div className='flex items-start gap-4'>
-                <Cube color={toneVar[tone]} className={cn('h-14 w-auto shrink-0 transition-transform duration-300 ease-[var(--vx-pop)] group-hover:-translate-y-1', ready?.power === 'running' && 'vx-cube-live')} />
-                <div className='min-w-0 flex-1 pt-0.5'>
-                    <div className='flex items-start gap-2'>
-                        <PanelLink destination={destination} className='vx-cardlink min-w-0 flex-1 truncate text-lg leading-tight font-extrabold tracking-[-0.02em] text-foreground no-underline'>
+        <div
+            className={cn(
+                'vx-row relative grid gap-x-8 gap-y-3 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)_minmax(0,1.2fr)_minmax(0,1fr)_auto] lg:items-center',
+                className
+            )}
+        >
+            <div className='flex min-w-0 items-center gap-3.5'>
+                <Cube color={toneVar[tone]} className='h-8 w-auto shrink-0' />
+                <div className='min-w-0'>
+                    <div className='flex items-center gap-2'>
+                        <PanelLink destination={destination} className='vx-rowlink truncate font-bold text-foreground no-underline'>
                             {model.name}
                         </PanelLink>
-                        <Slot name='dashboard.serverRow.name.after' data={server} />
+                        <span className='relative z-10'>
+                            <Slot name='dashboard.serverRow.name.after' data={server} />
+                        </span>
                     </div>
-                    <p className='mt-1.5 flex items-center gap-2 font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase vx-keep-case'>
-                        <Beacon state={ready?.power ?? null} tone={tone} />
-                        {ready?.disk.alarm === 'danger' ? `${text} · disk full` : text}
-                    </p>
+                    <Status state={ready?.power ?? null} tone={tone} text={text} className='text-[0.8125rem] text-muted-foreground' />
                 </div>
             </div>
-            {model.description && <p className='mt-3 line-clamp-2 text-sm text-muted-foreground'>{model.description}</p>}
-            <div className='mt-5 mb-5 flex flex-col gap-3.5'>
-                <Reading label='CPU' value={!ready ? '—' : idle ? 'idle' : `${Math.round(ready.cpu.value)}%${ready.cpu.limit ? ` / ${ready.cpu.limit}%` : ''}`}>
-                    <Meter metric={ready?.cpu ?? null} label='CPU' idle={idle} />
-                </Reading>
-                <Reading label='Memory' value={!ready ? '—' : idle ? `0 / ${memoryLimit}` : `${bytesToString(ready.memory.value)} / ${memoryLimit}`}>
-                    <Meter metric={ready?.memory ?? null} label='Memory' idle={idle} />
-                </Reading>
-                <Reading label='Disk' value={!ready ? '—' : `${bytesToString(ready.disk.value)} / ${diskLimit}`}>
-                    <Meter metric={ready?.disk ?? null} label='Disk' />
-                </Reading>
+            <div className='grid grid-cols-2 gap-6 lg:contents'>
+                <Usage label='CPU' metric={ready?.cpu ?? null} idle={idle} value={!ready ? '–' : idle ? 'Idle' : `${Math.round(ready.cpu.value)} %`} />
+                <Usage label='Memory' metric={ready?.memory ?? null} idle={idle} value={!ready ? '–' : idle ? `0 / ${memoryLimit}` : `${gib(ready.memory.value)} / ${memoryLimit}`} />
             </div>
-            <div className='relative z-10 mt-auto flex items-center gap-2 border-t border-dashed border-border pt-4'>
-                {model.address ? (
-                    <CopyOnClick text={model.address}>
-                        <button type='button' title='Copy address' className='group/addr inline-flex min-w-0 flex-1 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left font-mono text-xs text-muted-foreground hover:text-foreground'>
-                            <span className='truncate'>{model.address}</span>
-                            <Copy className='size-3.5 shrink-0 opacity-0 transition-opacity group-hover/addr:opacity-100' aria-hidden />
+            <div className='relative z-10 flex min-w-0 items-center justify-between gap-3 lg:contents'>
+                <div className='relative z-10 min-w-0'>
+                    {model.address && (
+                        <CopyOnClick text={model.address}>
+                            <button type='button' title='Copy address' className='max-w-full cursor-pointer truncate border-0 bg-transparent p-0 text-left font-mono text-[0.8125rem] text-muted-foreground hover:text-foreground'>
+                                {model.address}
+                            </button>
+                        </CopyOnClick>
+                    )}
+                </div>
+                <div className='relative z-10 flex w-24 justify-end'>
+                    {ready?.power === 'offline' && model.permissions.start && (
+                        <button type='button' disabled={model.sending} onClick={model.actions.start} className='vx-btn h-8 px-3 text-[0.8125rem] [--vx-depth:2px]' data-color='green'>
+                            <Play className='size-3.5' aria-hidden />
+                            Start
                         </button>
-                    </CopyOnClick>
-                ) : (
-                    <span className='flex-1' />
-                )}
-                {ready?.power === 'offline' && model.permissions.start && (
-                    <button type='button' title='Start' aria-label={`Start ${model.name}`} disabled={model.sending} onClick={model.actions.start} className='vx-btn h-9 w-10 px-0' data-color='green'>
-                        <Play className='size-4' aria-hidden />
-                    </button>
-                )}
-                {ready?.power === 'running' && model.permissions.restart && (
-                    <button type='button' title='Restart' aria-label={`Restart ${model.name}`} disabled={model.sending} onClick={model.actions.restart} className='vx-btn h-9 w-10 px-0' data-color='grey'>
-                        <RotateCw className='size-4' aria-hidden />
-                    </button>
-                )}
-                <PanelLink destination={destination} aria-label={`Open ${model.name}`} className='vx-btn h-9 px-3.5 text-sm no-underline' data-color='primary'>
-                    Open
-                    <ArrowUpRight className='size-4' aria-hidden />
-                </PanelLink>
+                    )}
+                    {ready?.power === 'running' && model.permissions.restart && (
+                        <button type='button' disabled={model.sending} onClick={model.actions.restart} className='vx-btn h-8 px-3 text-[0.8125rem] [--vx-depth:2px]' data-color='grey'>
+                            <RotateCw className='size-3.5' aria-hidden />
+                            Restart
+                        </button>
+                    )}
+                </div>
             </div>
-        </article>
+        </div>
     );
 }

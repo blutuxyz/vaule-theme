@@ -7,7 +7,6 @@ const notices = {
     transferring: 'This server is moving to another node, so most actions are paused.',
 } satisfies Record<NonNullable<ServerConsoleModel['notice']>, string>;
 
-/** The console screen with the readings beside it and the graphs below. Power lives in the header. */
 export default function ConsolePage({ model, active, className }: ViewProps<'page.server.console'>) {
     return (
         <ServerContentBlock title={active ? 'Console' : undefined} className={className}>
@@ -17,7 +16,7 @@ export default function ConsolePage({ model, active, className }: ViewProps<'pag
                 </Alert>
             )}
             <Slot name='server.console.before' data={model.server} />
-            <div className='mb-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]'>
+            <div className='mb-8 grid gap-x-8 gap-y-6 xl:grid-cols-[minmax(0,1fr)_16rem]'>
                 <div className='flex min-w-0'>
                     <View name='server.terminal' />
                 </div>

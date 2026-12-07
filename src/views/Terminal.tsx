@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react';
-import { ArrowDown, ChevronRight, CornerDownLeft } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { Button, Spinner } from '@pterodactyl/sdk';
 import { cn, type ServerConsoleCommand, type ViewProps } from '@pterodactyl/sdk/theme';
 
@@ -12,29 +12,15 @@ function onKey(command: ServerConsoleCommand, event: KeyboardEvent<HTMLInputElem
     }
 }
 
-/** The console as a screen set into a block: a title strip, the output, and a prompt. */
 export default function Terminal({ model, className }: ViewProps<'server.terminal'>) {
     const { command } = model;
-    const live = !model.loading && !model.failed && !command.disabled;
 
     return (
         <section aria-label='Console' className={cn('vx-screen relative flex w-full min-w-0 flex-col overflow-hidden', className)}>
-            <div className='flex h-11 shrink-0 items-center gap-3 border-b border-white/8 px-4'>
-                <span className='flex gap-1.5' aria-hidden>
-                    <i className='size-2.5 bg-[#ff9a90]' />
-                    <i className='size-2.5 bg-[#e9b35a]' />
-                    <i className='size-2.5 bg-[#74d498]' />
-                </span>
-                <span className='font-mono text-[0.6875rem] tracking-[0.16em] text-white/55 uppercase vx-keep-case'>console</span>
-                <span className={cn('ml-auto inline-flex items-center gap-2 font-mono text-[0.625rem] tracking-[0.14em] uppercase vx-keep-case', live ? 'text-[#74d498]' : 'text-white/45')}>
-                    <i className={cn('size-1.5', live ? 'bg-[#74d498] shadow-[0_0_8px_#74d498]' : 'animate-[vx-blink_1s_steps(2)_infinite] bg-white/45')} aria-hidden />
-                    {live ? 'live' : model.failed ? 'offline' : 'connecting'}
-                </span>
-            </div>
             {model.loading && (
-                <div className='absolute inset-0 z-20 flex flex-col items-center justify-center gap-5 bg-terminal'>
+                <div className='absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-terminal'>
                     <Spinner size='large' />
-                    <p className='font-mono text-[0.6875rem] tracking-[0.16em] text-white/50 uppercase vx-keep-case'>Connecting to the server</p>
+                    <p className='text-sm text-white/60'>Connecting to the console</p>
                 </div>
             )}
             {model.failed && (
@@ -45,41 +31,42 @@ export default function Terminal({ model, className }: ViewProps<'server.termina
                     </Button>
                 </div>
             )}
-            <div className='vx-crt relative flex min-h-[26rem] flex-1 overflow-hidden bg-terminal pt-3 pl-4 font-mono caret-transparent xl:min-h-[30rem]'>
+            <div className='relative flex min-h-[26rem] flex-1 overflow-hidden bg-terminal pt-3 pl-4 font-mono caret-transparent xl:min-h-[31rem]'>
                 <model.Terminal className='min-h-0 flex-1' />
                 {model.scrolledUp && (
-                    <Button size='xsmall' onClick={model.scrollToBottom} className='absolute right-5 bottom-4 z-10'>
+                    <Button size='xsmall' onClick={model.scrollToBottom} className='absolute right-4 bottom-3 z-10'>
                         <ArrowDown aria-hidden />
-                        Latest
+                        Jump to latest
                     </Button>
                 )}
             </div>
             {command.allowed && (
                 <form
-                    className='flex items-center gap-2 border-t border-white/8 bg-black/25 py-2 pr-2 pl-4'
+                    className='flex items-center gap-2 border-t border-white/10 py-1.5 pr-1.5 pl-4'
                     onSubmit={(event) => {
                         event.preventDefault();
                         command.submit();
                     }}
                 >
-                    <ChevronRight className='size-4 shrink-0 text-primary' aria-hidden />
+                    <span className='font-mono text-sm text-[#5cc2b5]' aria-hidden>
+                        /
+                    </span>
                     <input
                         type='text'
                         aria-label='Command'
-                        placeholder={command.disabled ? 'Waiting for the server…' : 'Type a command'}
+                        placeholder={command.disabled ? 'The console is not connected' : 'Type a command, for example list'}
                         className='h-10 min-w-0 flex-1 border-0 bg-transparent font-mono text-sm text-white outline-none placeholder:text-white/35 disabled:opacity-60'
                         disabled={command.disabled}
                         value={command.value}
-                        onChange={(event) => command.setValue(event.currentTarget.value)}
+                        onChange={(event) => command.setValue(event.currentTarget.value.replace(/^\//, ''))}
                         onKeyDown={(event) => onKey(command, event)}
                         autoCorrect='off'
                         autoCapitalize='none'
                         autoComplete='off'
                         spellCheck={false}
                     />
-                    <Button type='submit' size='small' disabled={command.disabled || !command.value} aria-label='Send command'>
-                        <CornerDownLeft aria-hidden />
-                        <span className='hidden sm:inline'>Send</span>
+                    <Button type='submit' size='small' disabled={command.disabled || !command.value}>
+                        Send
                     </Button>
                 </form>
             )}

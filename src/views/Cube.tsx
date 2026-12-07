@@ -37,7 +37,6 @@ export function CubeShape({ voxel }: { voxel: Voxel }) {
             <path className='l' d={path.l} />
             <path className='r' d={path.r} />
             <path className='t' d={path.t} />
-            <path className='e' d={path.t} />
         </g>
     );
 }

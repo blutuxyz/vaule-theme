@@ -15,7 +15,7 @@ export default defineTheme({
 
         'layout.app': lazyView(() => import('./views/Shell')),
         'layout.server': lazyView(() => import('./views/ServerLayout')),
-        // The shell draws these areas' navigation in its panel.
+        // The shell draws these areas' navigation beside the page.
         'layout.account': AreaLayout,
         'layout.admin': AreaLayout,
         'app.search': lazyView(() => import('./views/Search')),
@@ -29,5 +29,12 @@ export default defineTheme({
         'server.terminal': lazyView(() => import('./views/Terminal')),
         'server.stats': lazyView(() => import('./views/Stats')),
         'server.graphs': lazyView(() => import('./views/Graphs')),
+    },
+    // Minecraft tools. The manifest shows them only on servers whose egg has the EULA feature.
+    setup({ screens }) {
+        screens.register('players', () => import('./mc/PlayersScreen'));
+        screens.register('plugins', () => import('./mc/PluginsScreen'));
+        screens.register('properties', () => import('./mc/PropertiesScreen'));
+        screens.register('worlds', () => import('./mc/WorldsScreen'));
     },
 });

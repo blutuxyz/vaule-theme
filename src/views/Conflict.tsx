@@ -1,5 +1,4 @@
-import type { CSSProperties } from 'react';
-import { PageContentBlock } from '@pterodactyl/sdk';
+import { PageContentBlock, Spinner } from '@pterodactyl/sdk';
 import type { ServerConflict, ViewProps } from '@pterodactyl/sdk/theme';
 import { CubeShape, sortVoxels, type Voxel } from './Cube';
 
@@ -11,8 +10,8 @@ const notices = {
     'restoring-backup': { title: 'Restoring a backup', message: 'A backup is being written back. This takes a few minutes.', color: 'var(--primary)' },
 } satisfies Record<ServerConflict, { title: string; message: string; color: string }>;
 
-/** Three by three blocks; while work is going on they are placed one by one, over and over. */
-function Build({ color, busy }: { color: string; busy: boolean }) {
+/** Three by three blocks with a few placed on top, in the colour of what is happening. */
+function Build({ color }: { color: string }) {
     const voxels: Voxel[] = [];
 
     for (let x = 0; x < 3; x++) {
@@ -27,10 +26,10 @@ function Build({ color, busy }: { color: string; busy: boolean }) {
         { x: 0, y: 1, z: 1, color },
         { x: 0, y: 0, z: 2, color },
         { x: 2, y: 2, z: 1, color },
-    ].map((voxel, index) => ({ ...voxel, className: busy ? 'vx-build' : '', style: { '--i': index } as CSSProperties }));
+    ];
 
     return (
-        <svg viewBox='-65 -45 130 115' className='mx-auto h-44 w-auto' aria-hidden>
+        <svg viewBox='-65 -45 130 115' className='h-36 w-auto shrink-0' aria-hidden>
             {sortVoxels([...voxels, ...placed]).map((voxel) => (
                 <CubeShape key={`${voxel.x}-${voxel.y}-${voxel.z}`} voxel={voxel} />
             ))}
@@ -48,11 +47,18 @@ export default function Conflict({ model, className }: ViewProps<'server.conflic
 
     return (
         <PageContentBlock className={className}>
-            <div className='vx-slab mx-auto flex max-w-xl flex-col items-center px-8 py-12 text-center'>
-                <Build color={notice.color} busy={busy} />
-                <p className='vx-eyebrow mt-6'>{busy ? 'Working' : 'Paused'}</p>
-                <h2 className='vx-display mt-3 text-[2.25rem]'>{notice.title}</h2>
-                <p className='mt-3 max-w-sm text-muted-foreground'>{notice.message}</p>
+            <div className='flex flex-col items-start gap-8 py-6 sm:flex-row sm:items-center'>
+                <Build color={notice.color} />
+                <div className='max-w-md'>
+                    <h2 className='text-[1.6875rem] leading-tight font-extrabold tracking-[-0.02em]'>{notice.title}</h2>
+                    <p className='mt-2 text-muted-foreground'>{notice.message}</p>
+                    {busy && (
+                        <p className='mt-5 flex items-center gap-3 text-sm text-muted-foreground'>
+                            <Spinner size='small' />
+                            Still working…
+                        </p>
+                    )}
+                </div>
             </div>
         </PageContentBlock>
     );

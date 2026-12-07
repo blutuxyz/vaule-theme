@@ -24,7 +24,7 @@ function BlockChart({ series, max, label }: { series: readonly Series[]; max: nu
     const rowHeight = CELL * 0.6;
 
     return (
-        <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio='none' className='h-28 w-full' role='img' aria-label={label}>
+        <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio='none' className='h-24 w-full' role='img' aria-label={label}>
             {Array.from({ length: COLUMNS }, (_, column) =>
                 series.map((line, lane) => {
                     const value = line.values[column];
@@ -42,12 +42,8 @@ function BlockChart({ series, max, label }: { series: readonly Series[]; max: nu
                                 y={y}
                                 width={laneWidth}
                                 height={rowHeight}
-                                rx={0.6}
-                                className='transition-[fill,opacity] duration-300'
-                                style={{
-                                    fill: on ? line.color : 'var(--sunken)',
-                                    opacity: on ? (row === lit - 1 ? 1 : 0.55 + (row / ROWS) * 0.35) : 0.55,
-                                }}
+                                
+                                style={{ fill: on ? line.color : 'var(--sunken)', opacity: on ? 1 : 0.7 }}
                             />
                         );
                     });
@@ -69,13 +65,13 @@ function last(values: readonly (number | null)[]): number | null {
 
 function Panel({ title, value, scale, children, legend }: { title: string; value: string; scale: string; children: React.ReactNode; legend?: React.ReactNode }) {
     return (
-        <section className='vx-slab flex min-w-0 flex-col gap-4 p-5'>
+        <section className='flex min-w-0 flex-col gap-4 p-5'>
             <header className='flex items-start justify-between gap-3'>
                 <div>
-                    <h2 className='vx-eyebrow'>{title}</h2>
-                    <p className='mt-2 text-2xl leading-none font-black tracking-[-0.03em]'>{value}</p>
+                    <h2 className='text-sm text-muted-foreground'>{title}</h2>
+                    <p className='mt-1 text-[1.3125rem] leading-none font-bold'>{value}</p>
                 </div>
-                <div className='flex flex-col items-end gap-1.5 font-mono text-[0.6875rem] text-muted-foreground'>
+                <div className='flex flex-col items-end gap-1 text-[0.8125rem] text-muted-foreground'>
                     <span>{scale}</span>
                     {legend}
                 </div>
@@ -100,26 +96,26 @@ export default function Graphs({ model, className }: ViewProps<'server.graphs'>)
     const nowMemory = last(memory);
 
     return (
-        <div className={cn('grid grid-cols-1 gap-5 md:grid-cols-3', className)}>
-            <Panel title='CPU load' value={nowCpu == null ? '—' : `${nowCpu.toFixed(1)}%`} scale={`max ${cpuMax}%`}>
+        <div className={cn('grid grid-cols-1 divide-y divide-border overflow-hidden rounded-md border border-border bg-card md:grid-cols-3 md:divide-x md:divide-y-0', className)}>
+            <Panel title='CPU' value={nowCpu == null ? '—' : `${nowCpu.toFixed(1)}%`} scale={`up to ${cpuMax}%`}>
                 <BlockChart series={[{ values: cpu, color: 'var(--chart-1)' }]} max={cpuMax} label='CPU load over time' />
             </Panel>
-            <Panel title='Memory' value={nowMemory == null ? '—' : bytesToString(nowMemory * 1024 * 1024)} scale={`max ${bytesToString(memoryMax * 1024 * 1024)}`}>
+            <Panel title='Memory' value={nowMemory == null ? '—' : bytesToString(nowMemory * 1024 * 1024)} scale={`up to ${bytesToString(memoryMax * 1024 * 1024)}`}>
                 <BlockChart series={[{ values: memory, color: 'var(--chart-1)' }]} max={memoryMax} label='Memory use over time' />
             </Panel>
             <Panel
                 title='Network'
                 value={bytesToString((last(rx) ?? 0) + (last(tx) ?? 0))}
-                scale={`max ${bytesToString(networkMax)}`}
+                scale={`up to ${bytesToString(networkMax)}`}
                 legend={
                     <span className='flex items-center gap-3'>
                         <span className='inline-flex items-center gap-1.5'>
                             <i className='size-2 bg-chart-1' aria-hidden />
-                            in
+                            received
                         </span>
                         <span className='inline-flex items-center gap-1.5'>
                             <i className='size-2 bg-chart-2' aria-hidden />
-                            out
+                            sent
                         </span>
                     </span>
                 }
